@@ -9,7 +9,15 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 });
 
 /** `bar` is the id of the item whose bar the date belongs to; the tick takes its colour. */
-type Marker = { at: Date; title: string; bar: string };
+type Marker = {
+  at: Date;
+  title: string;
+  bar: string;
+  /** Drops the label a line so it clears its neighbours; the tick runs down to it. */
+  lower?: boolean;
+  /** The side of the tick the label ends or starts at; centred when omitted. */
+  align?: "start" | "end";
+};
 
 type ProgressItem = {
   id: string;
@@ -25,6 +33,7 @@ type ProgressItem = {
 };
 
 const winterBreakStart = new Date(2026, 11, 19);
+const winterBreakEnd = new Date(2027, 0, 3, 23, 59, 59);
 
 const semesterRange = (now: number) => {
   const firstSemesterEnd = new Date(2027, 1, 3, 23, 59, 59).getTime();
@@ -53,7 +62,7 @@ const items: ProgressItem[] = [
     id: "winter",
     title: "Winter break",
     start: winterBreakStart,
-    end: new Date(2027, 0, 3, 23, 59, 59),
+    end: winterBreakEnd,
     accent: "var(--accent-peach)",
   },
   {
@@ -79,7 +88,8 @@ const items: ProgressItem[] = [
       const semester = semesterRange(now);
       return [
         { at: semester.start, title: "Semester starts", bar: "semester" },
-        { at: winterBreakStart, title: "Winter break starts", bar: "winter" },
+        { at: winterBreakStart, title: "Winter break starts", bar: "winter", lower: true, align: "end" },
+        { at: winterBreakEnd, title: "Winter break ends", bar: "winter", lower: true, align: "start" },
         { at: semester.end, title: "Semester ends", bar: "semester" },
       ];
     },
@@ -220,11 +230,10 @@ const ProgressBar = ({ item, now }: { item: ProgressItem; now: number }) => {
         <div className="progress-track" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
           <div className="progress-fill" style={{ width: `${percent}%` }} />
         </div>
-        {/* Every second label drops a line so neighbours never collide; its tick runs down to it. */}
-        {markers.map((marker, index) => (
+        {markers.map(marker => (
           <span
             key={marker.title}
-            className={`marker-tick${index % 2 ? " lower" : ""}`}
+            className={`marker-tick${marker.lower ? " lower" : ""}`}
             style={{ left: `${marker.position}%`, "--marker-accent": marker.accent } as CSSProperties}
             title={`${marker.title}: ${formatDate(marker.at)}`}
             aria-hidden="true"
@@ -232,10 +241,10 @@ const ProgressBar = ({ item, now }: { item: ProgressItem; now: number }) => {
         ))}
         {markers.length > 0 && (
           <div className="marker-labels">
-            {markers.map((marker, index) => (
+            {markers.map(marker => (
               <span
                 key={marker.title}
-                className={`marker-label align-${labelAlign(marker.position)}${index % 2 ? " lower" : ""}`}
+                className={`marker-label align-${marker.align ?? labelAlign(marker.position)}${marker.lower ? " lower" : ""}`}
                 style={{ left: `${marker.position}%`, "--marker-accent": marker.accent } as CSSProperties}
                 title={`${marker.title}: ${formatDate(marker.at)}`}
               >
