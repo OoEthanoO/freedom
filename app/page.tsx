@@ -24,7 +24,7 @@ type ProgressItem = {
   markers?: (now: number) => Marker[];
 };
 
-const winterBreakStart = new Date(2026, 11, 18, 23, 59, 59, 999);
+const winterBreakStart = new Date(2026, 11, 19);
 
 const semesterRange = (now: number) => {
   const firstSemesterEnd = new Date(2027, 1, 3, 23, 59, 59).getTime();
@@ -52,8 +52,8 @@ const items: ProgressItem[] = [
   {
     id: "winter",
     title: "Winter break",
-    start: new Date(2026, 8, 9),
-    end: winterBreakStart,
+    start: winterBreakStart,
+    end: new Date(2027, 0, 3, 23, 59, 59),
     accent: "var(--accent-peach)",
   },
   {

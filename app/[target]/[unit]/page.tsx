@@ -26,8 +26,8 @@ const items: Record<Target, {
   },
   winter: {
     title: "Winter break",
-    start: new Date(2026, 8, 9),
-    end: new Date(2026, 11, 18, 23, 59, 59, 999),
+    start: new Date(2026, 11, 19),
+    end: new Date(2027, 0, 3, 23, 59, 59),
     accent: "var(--accent-peach)",
   },
   semester: {
